@@ -34,7 +34,7 @@ import { PwaService } from '../../core/services/pwa.service';
     @if (showInstall()) {
       <div class="fixed top-4 right-4 z-50 max-w-xs sm:w-auto bg-white rounded-2xl shadow-2xl border border-stone-200 p-3 flex items-center gap-3 anim-fade-in-up select-none">
         <img
-          src="assets/tavita-icon.svg"
+          src="assets/tavita-logo.png"
           alt="Tavita"
           class="w-10 h-10 rounded-xl shrink-0 object-contain bg-primary-50 p-1"
         />

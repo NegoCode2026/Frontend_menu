@@ -2,7 +2,7 @@
 <header class="no-print border-b border-stone-200 bg-white">
   <div class="mx-auto grid max-w-[108rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
   <div class="flex min-w-0 items-center gap-2">
-    <a [routerLink]="isSuperAdmin() ? '/admin/super-admin/dashboard' : '/admin/dashboard'" class="font-serif text-2xl font-bold text-[#ae4315]">Tavita</a>
+    <a [routerLink]="isSuperAdmin() ? '/admin/super-admin/dashboard' : '/admin/dashboard'" class="shrink-0"><img src="assets/tavita-logo.png" alt="Tavita" width="163" height="145" class="h-12 w-auto shrink-0 object-contain"></a>
     @if (restaurantName(); as name) {
       <span class="max-w-32 min-w-0 truncate border-l border-stone-200 pl-3 text-sm font-semibold">{{ name }}</span>
       @if (planName(); as plan) { <span class="hidden whitespace-nowrap text-xs text-stone-500 2xl:inline">{{ plan }}</span> }

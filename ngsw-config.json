@@ -9,7 +9,7 @@
         "files": [
           "/favicon.ico",
           "/manifest.webmanifest",
-          "/assets/tavita-icon.svg",
+          "/assets/tavita-logo.png",
           "/assets/icons/*.png",
           "/index.html",
           "/*.css",
