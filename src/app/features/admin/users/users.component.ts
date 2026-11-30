@@ -7,11 +7,10 @@ import { STAFF_ROLE_LABELS, User } from '../../../core/models/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../shared/ui/confirm.service';
 import { ToastService } from '../../../shared/ui/toast.service';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule, BusinessMobileNavComponent],
+  imports: [ReactiveFormsModule],
   templateUrl: './users.component.html',
 })
 export class UsersComponent implements OnInit {

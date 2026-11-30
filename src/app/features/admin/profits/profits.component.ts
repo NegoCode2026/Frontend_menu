@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { ReportsService, ProfitPeriod } from '../../../core/services/reports.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfitsResponse } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 interface TopProduct {
   name: string;
@@ -13,7 +12,7 @@ interface TopProduct {
 
 @Component({
   selector: 'app-profits',
-  imports: [FormsModule, BusinessMobileNavComponent],
+  imports: [FormsModule],
   templateUrl: './profits.component.html',
 })
 export class ProfitsComponent implements OnInit {

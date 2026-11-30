@@ -9,7 +9,6 @@ import { SubscriptionService } from '../../../core/services/subscription.service
 import { OrderService } from '../../../core/services/order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ORDER_STATUS_LABELS, Order } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 const ACTIVE_ORDER_STATUS: Order['status'][] = ['PENDING', 'CONFIRMED', 'IN_PREPARATION', 'READY'];
 
@@ -21,7 +20,7 @@ export interface MesaActiva {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, BusinessMobileNavComponent],
+  imports: [RouterLink],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit {

@@ -4,11 +4,10 @@ import { CashService, CashToday } from '../../../core/services/cash.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { OrderService } from '../../../core/services/order.service';
 import { Order, PaymentMethod } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 @Component({
   selector: 'app-cash',
-  imports: [FormsModule, BusinessMobileNavComponent],
+  imports: [FormsModule],
   templateUrl: './cash.component.html',
 })
 export class CashComponent implements OnInit {

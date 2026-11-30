@@ -5,11 +5,10 @@ import { debounceTime, Subject } from 'rxjs';
 import { AdminService } from '../../../core/services/admin.service';
 import { AdminUser } from '../../../core/models/models';
 import { AuthService } from '../../../core/services/auth.service';
-import { SuperAdminMobileNavComponent } from './super-admin-mobile-nav.component';
 
 @Component({
   selector: 'app-super-admin-users',
-  imports: [DatePipe, RouterLink, SuperAdminMobileNavComponent],
+  imports: [DatePipe, RouterLink],
   templateUrl: './super-admin-users.component.html',
 })
 export class SuperAdminUsersComponent implements OnInit {

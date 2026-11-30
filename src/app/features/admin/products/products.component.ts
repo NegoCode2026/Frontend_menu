@@ -9,11 +9,10 @@ import { FileService, UploadResult } from '../../../core/services/file.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../shared/ui/confirm.service';
 import { ToastService } from '../../../shared/ui/toast.service';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 @Component({
   selector: 'app-products',
-  imports: [FormsModule, ReactiveFormsModule, BusinessMobileNavComponent],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './products.component.html',
 })
 export class ProductsComponent implements OnInit {

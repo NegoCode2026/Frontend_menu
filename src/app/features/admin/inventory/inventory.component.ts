@@ -15,12 +15,11 @@ import { Ingredient, MovementReason, StockMovement } from '../../../core/models/
 import { InventoryService } from '../../../core/services/inventory.service';
 import { ToastService } from '../../../shared/ui/toast.service';
 import { adviseInventory } from '../../../shared/assistants/inventory-advisor';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 import { StockRow, StockState, pageCount, searchText, stockRows } from './inventory-view';
 
 @Component({
   selector: 'app-inventory',
-  imports: [FormsModule, BusinessMobileNavComponent],
+  imports: [FormsModule],
   templateUrl: './inventory.component.html',
   styleUrl: './inventory.component.css',
 })

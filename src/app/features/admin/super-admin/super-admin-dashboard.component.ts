@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminStats } from '../../../core/models/models';
-import { SuperAdminMobileNavComponent } from './super-admin-mobile-nav.component';
 
 type CatId = 'all' | 'rest' | 'active' | 'users' | 'plans' | 'dishes';
 
@@ -24,7 +23,7 @@ interface MetricCard {
 
 @Component({
   selector: 'app-super-admin-dashboard',
-  imports: [RouterLink, SuperAdminMobileNavComponent],
+  imports: [RouterLink],
   templateUrl: './super-admin-dashboard.component.html',
 })
 export class SuperAdminDashboardComponent implements OnInit {

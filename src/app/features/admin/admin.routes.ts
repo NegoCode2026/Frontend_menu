@@ -63,11 +63,7 @@ export const adminRoutes: Routes = [
         canActivate: [tenantGuard],
         loadComponent: () => import('./products/products.component').then((m) => m.ProductsComponent),
       },
-      {
-        path: 'qr',
-        canActivate: [roleGuard('RESTAURANT_ADMIN')],
-        loadComponent: () => import('./qr/qr.component').then((m) => m.QrComponent),
-      },
+      { path: 'qr', pathMatch: 'full', redirectTo: 'tables' },
       {
         path: 'users',
         canActivate: [roleGuard('RESTAURANT_ADMIN')],
