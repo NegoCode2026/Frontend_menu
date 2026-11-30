@@ -6,11 +6,10 @@ import { debounceTime, Subject } from 'rxjs';
 import { AdminService } from '../../../core/services/admin.service';
 import { AdminRestaurant } from '../../../core/models/models';
 import { AuthService } from '../../../core/services/auth.service';
-import { SuperAdminMobileNavComponent } from './super-admin-mobile-nav.component';
 
 @Component({
   selector: 'app-super-admin-restaurants',
-  imports: [ReactiveFormsModule, DatePipe, RouterLink, SuperAdminMobileNavComponent],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink],
   templateUrl: './super-admin-restaurants.component.html',
 })
 export class SuperAdminRestaurantsComponent implements OnInit {

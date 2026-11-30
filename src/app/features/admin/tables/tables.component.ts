@@ -7,7 +7,6 @@ import { TableService, RestaurantTable } from '../../../core/services/table.serv
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/ui/toast.service';
 import { Order } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 const ACTIVE_ORDER_STATUS: Order['status'][] = ['PENDING', 'CONFIRMED', 'IN_PREPARATION', 'READY'];
 
@@ -19,7 +18,7 @@ export interface TableView extends RestaurantTable {
 
 @Component({
   selector: 'app-tables',
-  imports: [RouterLink, BusinessMobileNavComponent],
+  imports: [RouterLink],
   templateUrl: './tables.component.html',
 })
 export class TablesComponent implements OnInit {

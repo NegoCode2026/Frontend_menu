@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 type Type = 'OFFER' | 'COMBO';
 interface Option {
@@ -26,7 +25,7 @@ interface Line {
 
 @Component({
   selector: 'app-promotions',
-  imports: [FormsModule, BusinessMobileNavComponent],
+  imports: [FormsModule],
   templateUrl: './promotions.component.html',
   styleUrl: './promotions.component.css',
 })

@@ -10,11 +10,10 @@ import { AuthService } from '../../../core/services/auth.service';
 import { StaffNotifyService, StaffNotifyKind } from '../../../core/services/staff-notify.service';
 import { ToastService } from '../../../shared/ui/toast.service';
 import { CreateOrderItemRequest, ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, Order, OrderStatus, OrderType, PaymentMethod, Product, UpdateOrderRequest } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 @Component({
   selector: 'app-orders',
-  imports: [RouterLink, BusinessMobileNavComponent],
+  imports: [RouterLink],
   templateUrl: './orders.component.html',
 })
 export class OrdersComponent implements OnInit, OnDestroy {

@@ -8,13 +8,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../shared/ui/confirm.service';
 import { Plan, Restaurant, Subscription } from '../../../core/models/models';
 import { environment } from '../../../../environments/environment';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 declare const ePayco: any;
 
 @Component({
   selector: 'app-settings',
-  imports: [DatePipe, ReactiveFormsModule, BusinessMobileNavComponent],
+  imports: [DatePipe, ReactiveFormsModule],
   templateUrl: './settings.component.html',
 })
 export class SettingsComponent implements OnInit {

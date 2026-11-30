@@ -4,11 +4,10 @@ import { RestaurantService } from '../../../core/services/restaurant.service';
 import { FileService } from '../../../core/services/file.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Restaurant } from '../../../core/models/models';
-import { BusinessMobileNavComponent } from '../business-mobile-nav/business-mobile-nav.component';
 
 @Component({
   selector: 'app-restaurant',
-  imports: [ReactiveFormsModule, BusinessMobileNavComponent],
+  imports: [ReactiveFormsModule],
   templateUrl: './restaurant.component.html',
 })
 export class RestaurantComponent implements OnInit {
