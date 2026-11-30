@@ -7,8 +7,9 @@ import { Page, Product, ProductRequest, RecipeItem, RecipeLineRequest } from '..
 export class ProductService {
   constructor(private api: ApiService) {}
 
-  list(categoryId?: number, page = 0, size = 50): Observable<Page<Product>> {
+  list(categoryId?: number, page = 0, size = 50, catalogOnly = false): Observable<Page<Product>> {
     const params = [`page=${page}`, `size=${size}`];
+    if (catalogOnly) params.push('catalogOnly=true');
     if (categoryId) params.push(`categoryId=${categoryId}`);
     return this.api.get<Page<Product>>(`/products?${params.join('&')}`);
   }
