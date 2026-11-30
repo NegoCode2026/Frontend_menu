@@ -1,29 +1,52 @@
 import { expect, it } from 'vitest';
 import { pageCount, searchText, stockRows } from './inventory-view';
-import type { Ingredient, Product, Page } from '../../../core/models/models';
+import type { Ingredient, Page } from '../../../core/models/models';
 
-it('prioriza lo agotado y separa las existencias sin control incluso cuando dos artículos comparten ID', () => {
-  const item = {
+function ingredient(
+  name: string,
+  stockQuantity: number,
+  lowStockThreshold: number,
+  unit = 'kg',
+  trackStock = true,
+): Ingredient {
+  return {
     id: 1,
-    name: 'Café',
-    stockQuantity: 0.5,
-    lowStockThreshold: 0.5,
-    trackStock: true,
-    unit: 'kg',
+    name,
+    stockQuantity,
+    lowStockThreshold,
+    unit,
+    trackStock,
+    unitCost: 0,
+    lowStock: false,
+    createdAt: '',
+    updatedAt: '',
   };
-  const rows = stockRows(
-    [item as Ingredient],
-    [
-      { ...item, name: 'Tinto', stockQuantity: 0 } as Product,
-      { ...item, id: 2, name: 'Té', stockQuantity: 0, trackStock: false } as Product,
-    ],
-  );
-  expect(rows.map((r) => [r.kind, r.state])).toEqual([
-    ['Plato', 'Agotado'],
-    ['Ingrediente', 'Por reponer'],
-    ['Plato', 'Sin control'],
+}
+
+it('prioriza los agotados y compara la proporción que queda con independencia de la unidad', () => {
+  const rows = stockRows([
+    ingredient('Aceite', 2, 3, 'L'),
+    ingredient('Queso', 20, 6, 'und'),
+    ingredient('Tomate', 0, 2),
+    ingredient('Sal', 1, 5),
+    ingredient('Café', 0.2, 0.2),
+    ingredient('Pan', 0, 10, 'und', false),
   ]);
+  expect(rows.map((r) => [r.name, r.state])).toEqual([
+    ['Tomate', 'Agotado'],
+    ['Sal', 'Por reponer'],
+    ['Aceite', 'Por reponer'],
+    ['Café', 'Por reponer'],
+    ['Queso', 'Disponible'],
+    ['Pan', 'Sin control'],
+  ]);
+  expect(rows.map((r) => r.shortfall)).toEqual([2, 4, 1, 0, 0, 10]);
   expect(searchText(' CAFÉ ')).toBe('cafe');
+});
+
+it('respeta los decimales y admite un ingrediente agotado sin mínimo configurado', () => {
+  const [empty, low] = stockRows([ingredient('Harina', 0.1, 0.3), ingredient('Arroz', 0, 0)]);
+  expect([empty.state, empty.shortfall, low.shortfall]).toEqual(['Agotado', 0, 0.2]);
 });
 
 it('lee ambos formatos de paginación del API', () => {

@@ -124,6 +124,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .views {
+  flex-wrap: wrap;
   justify-content: flex-start;
   gap: 20px;
   border-bottom: 1px solid #ddd8cf;
