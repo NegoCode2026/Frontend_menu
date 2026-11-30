@@ -25,6 +25,7 @@ interface DishModalItem {
 @Component({
   selector: 'app-public-menu',
   imports: [ReactiveFormsModule, PwaBannerComponent],
+  styleUrl: './public-menu.component.css',
   templateUrl: './public-menu.component.html',
 })
 export class PublicMenuComponent implements OnDestroy {
@@ -166,7 +167,9 @@ export class PublicMenuComponent implements OnDestroy {
 
     const query = this.searchQuery().trim().toLowerCase();
 
+    const selected = this.activeCategory();
     return currentMenu.categories
+      .filter(category => selected === null || category.id === selected)
       .map((category) => {
         const filteredProducts = category.products.filter((product) => {
           if (!product) return false;
@@ -227,9 +230,7 @@ export class PublicMenuComponent implements OnDestroy {
       const subscription = this.menuService.getPublicMenu(slugVal).subscribe({
         next: (menuData) => {
           this.menu.set(menuData);
-          if (menuData.categories.length > 0) {
-            this.activeCategory.set(menuData.categories[0].id);
-          }
+          this.activeCategory.set(null);
           this.applyPendingMesa();
           const restaurantSlug = menuData.restaurant?.slug || slugVal;
           this.trackedOrders.set(this.orderService.listTrackedOrders(restaurantSlug));
@@ -261,20 +262,6 @@ export class PublicMenuComponent implements OnDestroy {
     this.orderType.set('DINE_IN');
     this.selectedTablePreset.set(mesa);
     this.orderForm.patchValue({ tableNumber: this.lockedTableLabel() });
-  }
-
-  setCategory(id: number): void {
-    this.activeCategory.set(id);
-    // Smooth scroll to category anchor
-    const el = document.getElementById(`category-${id}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
-  scrollToTop(): void {
-    this.activeCategory.set(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   focusSearch(): void {
@@ -659,13 +646,7 @@ export class PublicMenuComponent implements OnDestroy {
   }
 
   onImageError(event: Event): void {
-    const target = event.target as HTMLImageElement;
-    if (target) {
-      target.style.display = 'none';
-      if (target.parentElement) {
-        target.parentElement.innerHTML = '<div class="w-full h-full rounded-2xl bg-stone-100 flex items-center justify-center text-3xl shadow-sm border border-stone-200 text-stone-300 select-none">🍽️</div>';
-      }
-    }
+    (event.target as HTMLImageElement).hidden = true;
   }
 
   formatCurrency(value: number): string {

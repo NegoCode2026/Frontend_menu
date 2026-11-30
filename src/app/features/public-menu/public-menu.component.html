@@ -30,11 +30,17 @@
       <strong>{{ menu()!.restaurant.name }}</strong>
       @if (tableLocked()) { <span>{{ lockedTableLabel() }}</span> }
     </header>
-    <div class="menu-intro">
+    <section class="menu-intro">
+      <div class="intro-copy">
+        <h1>Nuestra <em>carta</em></h1>
+        @if (menu()!.restaurant.description) { <p>{{ menu()!.restaurant.description }}</p> }
+        <div class="hero-actions">
+          <button type="button" class="btn-brand" (click)="advisor.open = true; advisor.scrollIntoView(); menuQuestion.focus()">Ayúdame a elegir</button>
+          <button type="button" class="outline-link" (click)="catalog.scrollIntoView(); catalog.focus()">Ver la carta <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
       @if (cover(); as photo) { <img [src]="photo" alt="" fetchpriority="high" (error)="onImageError($event)" /> }
-      <h1>Nuestra carta</h1>
-      @if (menu()!.restaurant.description) { <p>{{ menu()!.restaurant.description }}</p> }
-    </div>
+    </section>
     <!-- AVISO: RESTAURANTE CERRADO -->
     @if (isClosed()) {
       <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-6">
@@ -50,7 +56,7 @@
       </div>
     }
 
-    <details class="advisor-panel">
+    <details #advisor class="advisor-panel">
       <summary>Ayúdame a elegir</summary>
       <form (submit)="$event.preventDefault(); advisorQuestion.set(menuQuestion.value)">
         <label for="menu-question">¿Qué te gustaría pedir?</label>
@@ -68,7 +74,7 @@
       }
     </details>
     <!-- Search -->
-    <div class="mx-auto mt-4 max-w-3xl px-5 sm:px-6">
+    <div class="catalog-search" #catalog tabindex="-1">
       <div class="relative">
         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-stone-400">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
@@ -76,7 +82,7 @@
           </svg>
         </div>
         <input
-          id="menu-search"
+          id="menu-search" aria-label="Buscar en la carta"
           type="search"
           enterkeyhint="search"
           autocomplete="off"
@@ -100,20 +106,20 @@
 
     <div class="pb-10">
       <nav class="menu-tabs" aria-label="Categorías de la carta">
-        <button (click)="scrollToTop()" [attr.aria-pressed]="activeCategory() === null">Todo</button>
+        <button (click)="activeCategory.set(null)" [attr.aria-pressed]="activeCategory() === null">Todo</button>
         @for (category of menu()!.categories; track category.id) {
-          <button (click)="setCategory(category.id)" [attr.aria-pressed]="activeCategory() === category.id">{{ category.name }}</button>
+          <button (click)="activeCategory.set(category.id)" [attr.aria-pressed]="activeCategory() === category.id">{{ category.name }}</button>
         }
       </nav>
     <!-- Main Dishes Content -->
-    <main class="mx-auto max-w-3xl space-y-10 px-5 pt-6 sm:px-6">
+    <main class="catalog-main space-y-10">
       @if (filteredCategories().length === 0) {
         <div class="text-center py-16 bg-white rounded-3xl border border-stone-100 shadow-sm p-8">
           <div class="text-5xl mb-3 opacity-50">🔍</div>
           <p class="text-stone-900 font-extrabold text-lg">No encontramos platos con tu búsqueda</p>
           <p class="text-stone-500 text-xs mt-1">Intenta con otro término o limpia los filtros para ver la carta completa.</p>
           <button
-            (click)="clearSearch()"
+            (click)="clearSearch(); activeCategory.set(null)"
             class="mt-4 px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-colors"
           >
             Ver todos los platos
@@ -123,7 +129,7 @@
         @for (category of filteredCategories(); track category.id) {
           <section [id]="'category-' + category.id" class="scroll-mt-32">
             <div class="mb-1 flex items-baseline gap-2 px-1">
-              <h2 class="text-[17px] font-extrabold tracking-tight text-stone-900">{{ category.name }}</h2>
+              <h2 class="category-title">{{ category.name }}</h2>
             </div>
             @if (category.description) {
               <p class="mb-2 px-1 text-xs font-medium text-stone-400">{{ category.description }}</p>
@@ -134,17 +140,19 @@
                 <article class="menu-dish">
                   <button type="button" (click)="openDishModal(product, category.name)" class="dish-info">
                     @if (product.imageUrl) { <img [src]="product.imageUrl" alt="" loading="lazy" (error)="onImageError($event)" /> }
-                    <span>@if (product.promotionType) { <small class="font-bold text-amber-800">{{ product.promotionType === 'COMBO' ? 'Combo promocional' : 'Precio especial' }}</small> }<strong>{{ product.name }}</strong><small>{{ product.description }}</small><b>{{ formatCurrency(product.price) }}</b></span>
+                    <span>@if (product.promotionType) { <small class="font-bold text-amber-800">{{ product.promotionType === 'COMBO' ? 'Combo promocional' : 'Precio especial' }}</small> }<strong>{{ product.name }}</strong><small>{{ product.description }}</small></span>
                   </button>
+                  <div class="dish-bottom"><b>{{ formatCurrency(product.price) }}</b>
                   @if (!product.available || isClosed()) { <small>{{ isClosed() ? 'Cerrado' : 'Agotado' }}</small> }
                   @else {
                     <div class="dish-quantity">
                       @if (getItemQuantity(product.id); as qty) {
                         <button (click)="removeFromCart(product.id)" [attr.aria-label]="'Quitar ' + product.name">−</button><b>{{ qty }}</b>
                       }
-                      <button (click)="addToCart(product, 1, '')" [attr.aria-label]="'Agregar ' + product.name">+</button>
+                      <button (click)="addToCart(product, 1, '')" [attr.aria-label]="'Agregar ' + product.name">{{ getItemQuantity(product.id) ? '+' : '+ Agregar' }}</button>
                     </div>
                   }
+                  </div>
                 </article>
               }
             </div>
