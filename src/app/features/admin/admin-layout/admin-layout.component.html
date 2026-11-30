@@ -1,26 +1,28 @@
 <app-pwa-banner />
 <header class="no-print border-b border-stone-200 bg-white">
-  <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+  <div class="mx-auto grid max-w-[108rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+  <div class="flex min-w-0 items-center gap-2">
     <a [routerLink]="isSuperAdmin() ? '/admin/super-admin/dashboard' : '/admin/dashboard'" class="font-serif text-2xl font-bold text-[#ae4315]">Tavita</a>
     @if (restaurantName(); as name) {
-      <span class="min-w-0 truncate border-l border-stone-200 pl-3 text-sm font-semibold">{{ name }}</span>
-      @if (planName(); as plan) { <span class="hidden text-xs text-stone-500 md:inline">{{ plan }}</span> }
+      <span class="max-w-32 min-w-0 truncate border-l border-stone-200 pl-3 text-sm font-semibold">{{ name }}</span>
+      @if (planName(); as plan) { <span class="hidden whitespace-nowrap text-xs text-stone-500 2xl:inline">{{ plan }}</span> }
     }
-    <div class="ml-auto flex shrink-0 items-center gap-3">
-      <span class="hidden text-right text-sm sm:block">{{ user()?.name }}<small class="block text-stone-500">{{ roleLabel() }}</small></span>
-      <button (click)="logout()" class="min-h-11 rounded-lg px-3 text-sm font-semibold hover:bg-stone-100">Salir</button>
     </div>
-  </div>
-  <nav class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6" aria-label="Módulos del panel">
+  <nav class="col-span-2 row-start-2 flex min-w-0 items-center gap-0.5 overflow-x-auto lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-self-center lg:max-w-full" aria-label="Módulos del panel">
     @for (item of (isSuperAdmin() ? superNavItems : navItems()); track item.path) {
       <a [routerLink]="item.path" routerLinkActive="side-active" ariaCurrentWhenActive="page"
-         class="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-700 hover:bg-stone-100">
+         class="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
         <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path [attr.d]="item.icon" /></svg>
         {{ item.label }}
         @if (item.path === '/admin/orders' && pendingOrders() > 0) { <span class="rounded-full bg-[#ae4315] px-1.5 text-xs text-white">{{ pendingOrders() }}</span> }
       </a>
     }
   </nav>
+    <div class="col-start-2 row-start-1 flex items-center justify-self-end gap-2 lg:col-start-3">
+      <span class="hidden max-w-32 truncate text-right text-sm sm:block">{{ user()?.name }}<small class="block text-stone-500">{{ roleLabel() }}</small></span>
+      <button (click)="logout()" class="min-h-11 rounded-lg px-3 text-sm font-semibold hover:bg-stone-100">Salir</button>
+    </div>
+  </div>
 </header>
 <main class="min-w-0 min-h-screen">
   <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8"><router-outlet /></div>
