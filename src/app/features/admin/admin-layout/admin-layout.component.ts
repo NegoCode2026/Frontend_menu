@@ -67,6 +67,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     { path: '/admin/profits', label: 'Ventas', icon: 'M4 20V10M10 20V4M16 20v-8M2 20h20', roles: ['RESTAURANT_ADMIN'] },
     { path: '/admin/cash', label: 'Caja', icon: 'M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2', roles: ['RESTAURANT_ADMIN', 'CASHIER'] },
     { path: '/admin/inventory', label: 'Inventario', icon: 'M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2', roles: ['RESTAURANT_ADMIN'] },
+    { path: '/admin/promotions', label: 'Promociones', icon: 'M3 4h8l10 10-7 7L3 10zM7 7h1', roles: ['RESTAURANT_ADMIN'] },
     { path: '/admin/products', label: 'Menú', icon: 'M3 17a9 9 0 0 1 18 0H3zM2 21h20M12 8V5M10 5h4', roles: ['RESTAURANT_ADMIN', 'RESTAURANT_USER'] },
     { path: '/admin/qr', label: 'Código QR', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h4v4h-4zM18 18h3v3h-3z', roles: ['RESTAURANT_ADMIN'] },
     { path: '/admin/users', label: 'Equipo', icon: 'M9 3h6v4H9V3Zm0 2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-6 6a4 4 0 0 1 8 0', roles: ['RESTAURANT_ADMIN'] },

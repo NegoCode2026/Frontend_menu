@@ -1,0 +1,27 @@
+.workspace { max-width: 960px; margin: auto; padding: clamp(18px,4vw,44px) clamp(14px,3vw,32px) 100px; color: #292622; }
+header, article, footer, .line, .pick, .pricing { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+header, article, .line, .pricing { justify-content: space-between; }
+header { margin-bottom: 22px; }
+h1, legend { font: 500 clamp(28px,4vw,42px)/1.15 'Playfair Display',Georgia,serif; }
+legend { font-size: 25px; }
+section, form { background: white; border: 1px solid #ded9d1; border-radius: 16px; }
+article, fieldset, .empty { padding: 20px; }
+article + article, footer { border-top: 1px solid #e8e3da; }
+article div { min-width: 0; overflow-wrap: anywhere; }
+article b, article small, .pricing small { display: block; }
+article small, .pricing small { color: #73513e; }
+h2 { font-size: 19px; font-weight: 700; }
+fieldset { margin: 0; min-width: 0; display: grid; gap: 16px; }
+legend { padding-top: 16px; }
+label { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 650; }
+input, select, button { background: white; border: 1px solid #cfc8bc; border-radius: 9px; min-height: 42px; padding: 8px 12px; color: inherit; max-width: 100%; }
+button { cursor: pointer; font-weight: 650; }
+button:disabled { opacity: .55; cursor: default; }
+.primary { background: #913b1e; border-color: #913b1e; color: white; }
+.pick { align-items: flex-end; }
+.pick label { flex: 1; }
+.line,.pricing { background: #f8f5ef; padding: 12px; border-radius: 9px; }
+.line label { max-width: 85px; }
+footer { justify-content: end; padding-top: 15px; }
+.error,.success { margin: 12px 0; padding: 10px; border-radius: 8px; }
+.error { background: #fff0ed; color: #843b24; } .success { background: #edf4ec; color: #275238; }

@@ -134,7 +134,7 @@
                 <article class="menu-dish">
                   <button type="button" (click)="openDishModal(product, category.name)" class="dish-info">
                     @if (product.imageUrl) { <img [src]="product.imageUrl" alt="" loading="lazy" (error)="onImageError($event)" /> }
-                    <span><strong>{{ product.name }}</strong><small>{{ product.description }}</small><b>{{ formatCurrency(product.price) }}</b></span>
+                    <span>@if (product.promotionType) { <small class="font-bold text-amber-800">{{ product.promotionType === 'COMBO' ? 'Combo promocional' : 'Precio especial' }}</small> }<strong>{{ product.name }}</strong><small>{{ product.description }}</small><b>{{ formatCurrency(product.price) }}</b></span>
                   </button>
                   @if (!product.available || isClosed()) { <small>{{ isClosed() ? 'Cerrado' : 'Agotado' }}</small> }
                   @else {

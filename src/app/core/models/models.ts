@@ -203,6 +203,7 @@ export interface PublicMenu {
       description: string | null;
       price: number;
       imageUrl: string | null;
+      promotionType?: 'OFFER' | 'COMBO' | null;
       available: boolean;
     }>;
   }>;

@@ -131,7 +131,7 @@ export class ProductsComponent implements OnInit {
 
   reload(page = this.page()): void {
     this.loading.set(true);
-    this.productService.list(undefined, page, this.pageSize).subscribe({
+    this.productService.list(undefined, page, this.pageSize, true).subscribe({
       next: (result) => {
         this.products.set(result.content);
         this.page.set(result.number);
