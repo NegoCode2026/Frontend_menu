@@ -1,8 +1,7 @@
 <div class="inventory">
   <header class="top">
-    <h1 class="text-[clamp(34px,4vw,48px)]">Inventario</h1>
+    <h1 class="text-[clamp(34px,4vw,48px)]">Inventario de cocina</h1>
     <div class="actions">
-      <button class="button secondary" (click)="open('product')">Nuevo plato</button>
       <button class="button primary" (click)="open('ingredient')"><span aria-hidden="true">＋</span> Nuevo ingrediente</button>
     </div>
   </header>
@@ -11,7 +10,7 @@
     @for (item of filters; track item) {
       <button class="stat flex flex-col justify-between" [attr.data-state]="item" [attr.aria-pressed]="section() === 'stock' && scope() === item"
               (click)="chooseSummary(item)">
-        <span class="stat-label"><i aria-hidden="true"></i>{{ item === 'Todos' ? 'Total de artículos' : item === 'Agotado' ? 'Agotados' : item }}</span>
+        <span class="stat-label"><i aria-hidden="true"></i>{{ item === 'Todos' ? 'Ingredientes' : item === 'Agotado' ? 'Agotados' : item }}</span>
         <strong>{{ loading() || catalogError() ? '—' : counts()[item] }}</strong>
       </button>
     }
@@ -19,6 +18,7 @@
 
   <nav class="views" aria-label="Vistas del inventario">
     <button [attr.aria-current]="section() === 'stock' ? 'page' : null" (click)="showStock()">Existencias</button>
+    <button [attr.aria-current]="section() === 'shopping' ? 'page' : null" (click)="section.set('shopping')">Lista de compras</button>
     <button [attr.aria-current]="section() === 'history' ? 'page' : null" (click)="loadHistory(0)">Movimientos</button>
     <button class="refresh" (click)="reload()" [disabled]="loading() || historyLoading()" aria-label="Actualizar inventario">
       <span aria-hidden="true">↻</span> Actualizar
@@ -31,24 +31,21 @@
   @if (section() === 'stock') {
     <section class="panel" aria-label="Listado de existencias">
       <div class="toolbar flex-wrap">
-        <h2>{{ scope() === 'Todos' ? 'Artículos' : scope() === 'Agotado' ? 'Artículos agotados' : 'Artículos por reponer' }}</h2>
+        <h2>{{ scope() === 'Todos' ? 'Ingredientes en cocina' : scope() === 'Agotado' ? 'Ingredientes agotados' : 'Ingredientes por reponer' }}</h2>
         <div class="tools">
-          <input type="search" aria-label="Buscar artículo por nombre" placeholder="Buscar…" [ngModel]="query()" (ngModelChange)="query.set($event); limit.set(30)">
-          <select aria-label="Tipo de artículo" [ngModel]="kind()" (ngModelChange)="kind.set($event); limit.set(30)">
-            <option value="Todos">Todos los tipos</option><option value="Ingrediente">Ingredientes</option><option value="Plato">Platos</option>
-          </select>
+          <input type="search" aria-label="Buscar ingrediente por nombre" placeholder="Buscar…" [ngModel]="query()" (ngModelChange)="query.set($event); limit.set(30)">
+
         </div>
       </div>
       @if (loading()) { <p class="grid justify-items-center gap-2 px-4 py-8 text-center text-sm text-stone-600" role="status">Actualizando existencias…</p> }
       @else if (!catalogError()) {
         @if (filtered().length) {
-          <div class="stock-head stock-grid" aria-hidden="true"><span>Artículo</span><span>Existencias</span><span>Estado</span><span>Acciones</span></div>
+          <div class="stock-head stock-grid" aria-hidden="true"><span>Ingrediente</span><span>Existencias</span><span>Estado</span><span>Acciones</span></div>
           <ul class="stock-list">
-          @for (r of filtered().slice(0, limit()); track r.kind + r.id) {
+          @for (r of filtered().slice(0, limit()); track r.id) {
             <li class="stock-row stock-grid">
               <div class="item">
                 <strong>{{ r.name }}</strong>
-                <small>{{ r.kind }} @if (r.kind === 'Plato') { · {{ money(r.price ?? 0) }} }</small>
               </div>
               <div class="qty">
                 @if (r.trackStock) {
@@ -58,24 +55,43 @@
               <span class="badge" [attr.data-state]="r.state">{{ r.state }}</span>
               <div class="row-actions">
                 @if (r.trackStock) { <button class="adjust" (click)="open('adjust', r)" [attr.aria-label]="'Ajustar existencias de ' + r.name">Ajustar</button> }
-                @if (r.kind === 'Ingrediente') {
-                  <button class="link" (click)="open('ingredient', r)" [attr.aria-label]="'Editar ' + r.name">Editar</button>
-                } @else {
-                  @if (!r.trackStock) { <a class="link" routerLink="/admin/products">Ir al menú</a> }
-                  <details class="cost"><summary>Costos</summary><small>Costo {{ money(r.costPrice ?? 0) }} · margen {{ margin(r) }}</small></details>
-                }
+                <button class="link" (click)="open('ingredient', r)" [attr.aria-label]="'Editar ' + r.name">Editar</button>
               </div>
             </li>
           }
           </ul>
-          <div class="flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3"><small>{{ filtered().slice(0, limit()).length }} de {{ filtered().length }} artículos</small>
+          <div class="flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3"><small>{{ filtered().slice(0, limit()).length }} de {{ filtered().length }} ingredientes</small>
             @if (filtered().length > limit()) { <button class="link" (click)="limit.set(limit() + 30)">Mostrar más</button> }
           </div>
         } @else {
           <div class="grid justify-items-center gap-2 px-4 py-8 text-center text-sm text-stone-600">
-            @if (!rows().length) { <strong>Aún no hay artículos en el inventario.</strong><button class="link" (click)="open('ingredient')">Crear el primer ingrediente</button> }
-            @else { <strong>No hay artículos con estos filtros.</strong><button class="link" (click)="chooseSummary('Todos')">Ver todos los artículos</button> }
+            @if (!rows().length) { <strong>Aún no hay ingredientes en el inventario.</strong><button class="link" (click)="open('ingredient')">Crear el primer ingrediente</button> }
+            @else { <strong>No hay ingredientes con estos filtros.</strong><button class="link" (click)="chooseSummary('Todos')">Ver todos los ingredientes</button> }
           </div>
+        }
+      }
+    </section>
+  } @else if (section() === 'shopping') {
+    <section class="panel" aria-label="Lista de compras de cocina">
+      <div class="toolbar flex-wrap"><h2>Qué comprar primero</h2></div>
+      @if (loading()) { <p class="px-5 py-4" role="status">Consultando ingredientes…</p> }
+      @else if (!catalogError()) {
+        @if (purchases().length) {
+          <p class="px-5 pb-3 text-sm text-stone-600">Primero los agotados. Después, los que tienen menos existencias en proporción a su mínimo.</p>
+          <ol>
+          @for (r of purchases(); track r.id) {
+            <li class="stock-row flex flex-wrap items-center justify-between gap-3">
+              <div class="item min-w-0"><strong>{{ r.name }}</strong><small>Quedan {{ number(r.stockQuantity) }} {{ r.unit }} · Mínimo {{ number(r.lowStockThreshold) }} {{ r.unit }}</small></div>
+              <div class="min-w-0"><span class="badge" [attr.data-state]="r.state">{{ r.state }}</span>
+                <p class="mt-1 text-sm">@if (r.shortfall > 0) { Faltan <b>{{ number(r.shortfall) }} {{ r.unit }}</b> para alcanzar el mínimo. }
+                  @else if (r.lowStockThreshold === 0) { Define un mínimo para calcular cuánto falta. }
+                  @else { Llegó al mínimo de aviso. }</p></div>
+              <button class="adjust" (click)="open('adjust', r, 'RESTOCK')" [attr.aria-label]="'Registrar reposición de ' + r.name">Registrar reposición</button>
+            </li>
+          }
+          </ol>
+        } @else {
+          <p class="px-5 pb-5 text-sm text-stone-600">{{ rows().length ? 'Ningún ingrediente con control de stock necesita reposición según sus mínimos.' : 'Registra los ingredientes y su mínimo para preparar la lista de compras.' }}</p>
         }
       }
     </section>
@@ -88,17 +104,15 @@
         <ul>
         @for (m of movements(); track m.id) {
           <li class="movement">
-            <div><strong>{{ movementItem(m)?.name ?? (m.ingredientId != null ? 'Ingrediente #' + m.ingredientId : 'Plato #' + m.productId) }}</strong>
+            <div><strong>{{ movementItem(m)?.name ?? 'Ingrediente #' + m.ingredientId }}</strong>
               <small>{{ reasonLabel(m.reason) }} @if (m.orderId) { · Pedido #{{ m.orderId }} }</small></div>
             <div class="text-right"><b [class.text-emerald-800]="m.quantity > 0">{{ m.quantity > 0 ? '+' : '' }}{{ number(m.quantity) }} {{ movementItem(m)?.unit }}</b>
               <small>{{ date(m.createdAt) }}</small></div>
           </li>
         } @empty { <li class="grid justify-items-center gap-2 px-4 py-8 text-center text-sm text-stone-600">Aún no se han registrado movimientos.</li> }
         </ul>
-        @if (historyPages() > 1) {
-          <div class="flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3"><button class="link" [disabled]="!historyPage()" (click)="loadHistory(historyPage() - 1)">Anterior</button>
-            <small>Página {{ historyPage() + 1 }} de {{ historyPages() }}</small>
-            <button class="link" [disabled]="historyPage() + 1 >= historyPages()" (click)="loadHistory(historyPage() + 1)">Siguiente</button></div>
+        @if (historyPage() + 1 < historyPages()) {
+          <button class="link m-3" (click)="loadHistory(historyPage() + 1)">Ver movimientos anteriores</button>
         }
       }
     </section>
@@ -121,30 +135,26 @@
 
   <dialog class="m-auto w-[min(440px,calc(100vw-24px))] max-h-[90dvh] rounded-2xl border border-stone-200 bg-white p-0 text-stone-900 backdrop:bg-stone-950/50" #sheet aria-labelledby="sheet-title" (cancel)="$event.preventDefault(); close()">
     <form class="flex max-h-[90dvh] flex-col" ngNativeValidate (submit)="$event.preventDefault(); submit()">
-      <header class="flex items-center justify-between gap-3 px-5 py-4"><h2 id="sheet-title">{{ dialog() === 'adjust' ? 'Ajustar existencias' : dialog() === 'delete' ? 'Eliminar ingrediente' : dialog() === 'product' ? 'Nuevo plato' : selected() ? 'Editar ingrediente' : 'Nuevo ingrediente' }}</h2>
+      <header class="flex items-center justify-between gap-3 px-5 py-4"><h2 id="sheet-title">{{ dialog() === 'adjust' ? 'Ajustar existencias' : dialog() === 'delete' ? 'Eliminar ingrediente' : selected() ? 'Editar ingrediente' : 'Nuevo ingrediente' }}</h2>
         <button type="button" class="h-10 w-10 shrink-0 rounded-full bg-stone-100 text-xl" aria-label="Cerrar" [disabled]="saving()" (click)="close()">×</button></header>
       <div class="grid min-w-0 gap-4 overflow-y-auto px-5 pb-4">
         @if (dialog() === 'adjust' && selected(); as row) {
           <div class="rounded-lg bg-stone-100 p-3"><strong>{{ row.name }}</strong><span class="flex justify-between gap-3">Existencias actuales <b>{{ number(row.stockQuantity) }} {{ row.unit }}</b></span></div>
           <label class="grid min-w-0 gap-1 text-sm font-semibold">Motivo<select name="reason" [(ngModel)]="form.reason"><option value="ADJUST">Conteo o merma</option><option value="RESTOCK">Reposición</option></select></label>
-          <label class="grid min-w-0 gap-1 text-sm font-semibold">Cantidad final ({{ row.unit }})<input name="qty" type="number" required min="0" [step]="row.kind === 'Plato' ? 1 : 0.01" placeholder="Total después del ajuste" [(ngModel)]="form.quantity"></label>
+          <label class="grid min-w-0 gap-1 text-sm font-semibold">Cantidad final ({{ row.unit }})<input name="qty" type="number" required min="0" step="0.01" placeholder="Total después del ajuste" [(ngModel)]="form.quantity"></label>
           @if (form.quantity != null) {
             <p class="flex justify-between gap-3 rounded-lg bg-stone-100 p-3" aria-live="polite">Cambio en inventario <b>{{ form.quantity > row.stockQuantity ? '+' : '' }}{{ number(form.quantity - row.stockQuantity) }} {{ row.unit }}</b></p>
           }
         } @else if (dialog() === 'delete') {
           <p>Se eliminará <b>{{ selected()?.name }}</b> y se quitará de las recetas que lo usen. Esta acción es definitiva.</p>
         } @else {
-          <label class="grid min-w-0 gap-1 text-sm font-semibold">Nombre<input name="name" required maxlength="160" [(ngModel)]="form.name" [placeholder]="dialog() === 'product' ? 'Ej. Almuerzo del día' : 'Ej. Queso mozzarella'"></label>
+          <label class="grid min-w-0 gap-1 text-sm font-semibold">Nombre<input name="name" required maxlength="160" [(ngModel)]="form.name" placeholder="Ej. Queso mozzarella"></label>
           <div class="grid grid-cols-2 gap-3">
-            @if (dialog() === 'product') {
-              <label class="grid min-w-0 gap-1 text-sm font-semibold">Precio de venta (COP)<input name="price" type="number" min="0" step="0.01" required [(ngModel)]="form.price"></label>
-            } @else {
               <label class="grid min-w-0 gap-1 text-sm font-semibold">Unidad de medida<input name="unit" required maxlength="20" list="units" [(ngModel)]="form.unit"></label>
               <datalist id="units">@for (unit of ['und','kg','g','L','ml']; track unit) { <option [value]="unit"></option> }</datalist>
-            }
             <label class="grid min-w-0 gap-1 text-sm font-semibold">Costo por unidad (COP)<input name="cost" type="number" min="0" step="0.01" required [(ngModel)]="form.cost"></label>
-            @if (!selected()) { <label class="grid min-w-0 gap-1 text-sm font-semibold">Existencias iniciales<input name="initial" type="number" min="0" [step]="dialog() === 'product' ? 1 : 0.01" required [(ngModel)]="form.quantity"></label> }
-            <label class="grid min-w-0 gap-1 text-sm font-semibold">Mínimo para avisar<input name="threshold" type="number" min="0" [step]="dialog() === 'product' ? 1 : 0.01" required [(ngModel)]="form.threshold"></label>
+            @if (!selected()) { <label class="grid min-w-0 gap-1 text-sm font-semibold">Existencias iniciales<input name="initial" type="number" min="0" step="0.01" required [(ngModel)]="form.quantity"></label> }
+            <label class="grid min-w-0 gap-1 text-sm font-semibold">Mínimo para avisar<input name="threshold" type="number" min="0" step="0.01" required [(ngModel)]="form.threshold"></label>
           </div>
           @if (selected()) { <button class="justify-self-start py-2 text-sm font-semibold text-red-800 underline" type="button" [disabled]="saving()" (click)="dialog.set('delete'); formError.set('')">Eliminar ingrediente</button> }
         }

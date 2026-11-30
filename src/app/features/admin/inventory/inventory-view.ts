@@ -1,16 +1,9 @@
-import type { Ingredient, Page, Product } from '../../../core/models/models';
+import type { Ingredient, Page } from '../../../core/models/models';
 
 export type StockState = 'Agotado' | 'Por reponer' | 'Disponible' | 'Sin control';
-type StockFields = Pick<Product, 'id' | 'name' | 'trackStock' | 'stockQuantity' | 'lowStockThreshold'>;
-export type StockRow = StockFields & {
-  kind: 'Ingrediente' | 'Plato';
-  unit: string;
-  price?: number;
-  costPrice?: number;
-  state: StockState;
-};
+export type StockRow = Ingredient & { state: StockState; shortfall: number };
 
-function state(item: StockFields): StockState {
+function state(item: Ingredient): StockState {
   if (!item.trackStock) return 'Sin control';
   if (item.stockQuantity <= 0) return 'Agotado';
   return item.stockQuantity <= item.lowStockThreshold ? 'Por reponer' : 'Disponible';
@@ -24,16 +17,23 @@ const priority: Record<StockState, number> = {
 };
 const names = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 
-export function stockRows(ingredients: Ingredient[], products: Product[]): StockRow[] {
-  return [
-    ...ingredients.map((item) => ({
+export function stockRows(ingredients: Ingredient[]): StockRow[] {
+  return ingredients
+    .map((item) => ({
       ...item,
-      unit: item.unit,
-      kind: 'Ingrediente' as const,
       state: state(item),
-    })),
-    ...products.map((item) => ({ ...item, unit: 'und', kind: 'Plato' as const, state: state(item) })),
-  ].sort((a, b) => priority[a.state] - priority[b.state] || names.compare(a.name, b.name));
+      shortfall: Math.max(0, Math.round((item.lowStockThreshold - item.stockQuantity) * 100) / 100),
+    }))
+    .sort((a, b) => {
+      const order = priority[a.state] - priority[b.state];
+      if (order) return order;
+      if (a.state === 'Por reponer') {
+        // Compara cuánto queda del mínimo para poder ordenar kg, litros y unidades.
+        const coverage = a.stockQuantity / a.lowStockThreshold - b.stockQuantity / b.lowStockThreshold;
+        if (coverage) return coverage;
+      }
+      return names.compare(a.name, b.name);
+    });
 }
 
 // Spring entrega los metadatos bajo "page" cuando usa VIA_DTO.
