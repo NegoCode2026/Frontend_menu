@@ -17,14 +17,18 @@
     </div>
 
     <h1 class="mt-4 text-[30px] leading-[1.05] font-black tracking-tight text-stone-900">
-      Plan? <span class="text-stone-400 font-extrabold">Todo incluido.</span>
+      Suscripción
     </h1>
 
-    @if (message(); as sMsg) {
-      <p class="mt-3 rounded-2xl p-3 text-center text-[11px] font-bold ring-1"
-        [class]="sMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-700 ring-red-200'">
-        {{ sMsg.type === 'success' ? '✅' : '⚠️' }} {{ sMsg.text }}
-      </p>
+    @if (message(); as notice) {
+      <p role="status" class="my-3 font-medium" [class.text-red-700]="notice.type === 'error'">{{ notice.text }}</p>
+    }
+    @if (billingError()) {
+      <p role="alert" class="my-3 text-red-800">No se pudo verificar la facturación.</p>
+      <button class="btn-ghost" [disabled]="checking() || loading()" (click)="loadBilling()">Reintentar</button>
+    } @else if (!checking() && !loading()) {
+      @if (!subscription()) { <p class="my-2">Sin suscripción activa</p> }
+      <button class="my-2 text-sm underline" [disabled]="subscribing()" (click)="loadBilling()">Actualizar estado del plan</button>
     }
   </div>
 
@@ -48,7 +52,7 @@
           <p class="mt-1 text-[11px] font-medium opacity-80">
             Desde {{ sub.startsAt | date: 'mediumDate' }}
             @if (sub.endsAt) {
-              · Renueva {{ sub.endsAt | date: 'mediumDate' }}
+              · Fin del periodo {{ sub.endsAt | date: 'mediumDate' }}
             }
           </p>
           @if (sub.status === 'ACTIVE') {
@@ -68,7 +72,7 @@
           <p class="mt-2 text-[22px] font-black tracking-tight text-stone-900">{{ formatCurrency(plan.priceMonthly) }}<span class="ml-1 text-[11px] font-semibold text-stone-400">/ mes</span></p>
           <button
             (click)="subscribe(plan.code)"
-            [disabled]="subscribing() || subscription()?.plan?.id === plan.id"
+            [disabled]="checking() || billingError() || subscribing() || subscription()?.plan?.id === plan.id"
             class="mt-4 w-full rounded-full py-3 text-sm font-extrabold active:scale-[0.98] transition disabled:opacity-60"
             [class]="subscription()?.plan?.id === plan.id ? 'bg-emerald-100 text-emerald-700' : 'bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-md'"
           >
@@ -211,6 +215,16 @@
           }
         </div>
 
+    @if (message(); as notice) {
+      <p role="status" class="my-3 font-medium" [class.text-red-700]="notice.type === 'error'">{{ notice.text }}</p>
+    }
+    @if (billingError()) {
+      <p role="alert" class="my-3 text-red-800">No se pudo verificar la facturación.</p>
+      <button class="btn-ghost" [disabled]="checking() || loading()" (click)="loadBilling()">Reintentar</button>
+    } @else if (!checking() && !loading()) {
+      @if (!subscription()) { <p class="my-2">Sin suscripción activa</p> }
+      <button class="my-2 text-sm underline" [disabled]="subscribing()" (click)="loadBilling()">Actualizar estado del plan</button>
+    }
         @if (subscription(); as sub) {
           <div class="mt-6 rounded-xl bg-[#1C1917] p-6 sm:p-7 text-white anim-fade-in-scale">
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -218,7 +232,7 @@
                 <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">{{ nextChargeLine() ?? 'Suscripción Tavita' }}</p>
                 <p class="landing-serif mt-2 text-[40px] font-medium leading-none">{{ formatCurrency(sub.plan.priceMonthly) }}<span class="ml-1 align-middle text-[14px] font-normal text-white/60">/ mes</span></p>
                 @if (sub.status === 'ACTIVE') {
-                  <p class="mt-2 text-[13px] font-medium text-white/80">Renovación automática activada</p>
+                  <p class="mt-2 text-[13px] font-medium text-white/80">Suscripción activa</p>
                 } @else {
                   <p class="mt-2 text-[13px] font-medium text-amber-300">Estado: {{ sub.status }}</p>
                 }
@@ -229,7 +243,7 @@
             </div>
           </div>
           <div class="mt-2 flex items-center justify-between py-4">
-            <p class="text-[14px] font-bold text-[#1C1917]">Historial de facturas</p>
+            <p class="text-[14px] font-bold text-[#1C1917]">Comprobante del plan</p>
             <button (click)="downloadReceipt()" class="text-[13px] font-bold text-[#B85C32] transition-colors hover:text-[#D97745]">Descargar comprobante <span aria-hidden="true">→</span></button>
           </div>
           @if (sub.status === 'ACTIVE') {
@@ -306,7 +320,7 @@
 
               <button
                 (click)="subscribe(plan.code)"
-                [disabled]="subscribing() || subscription()?.plan?.id === plan.id"
+                [disabled]="checking() || billingError() || subscribing() || subscription()?.plan?.id === plan.id"
                 class="mt-6 w-full rounded-full py-3.5 px-6 text-sm font-bold transition-all duration-200"
                 [class]="subscription()?.plan?.id === plan.id
                   ? 'bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-default font-extrabold'
@@ -323,7 +337,7 @@
     </div>
 
     <p class="text-xs text-stone-400 mt-8 text-center">
-      En modo dev la activación es inmediata; en producción abre la pasarela ePayco Smart Checkout.
+      Después del pago, actualiza el estado para comprobar la activación.
     </p>
   }
   }

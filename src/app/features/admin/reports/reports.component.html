@@ -1,0 +1,56 @@
+<h1 class="mb-5 font-serif text-4xl">Reportes</h1>
+<nav class="mb-6 flex flex-wrap gap-2" aria-label="Tipo de reporte">
+  <button [class]="tab() === 'sales' ? 'btn-brand' : 'btn-ghost'" [disabled]="busy()" (click)="sales()">Consolidado de sedes</button>
+  <button [class]="tab() === 'activity' ? 'btn-brand' : 'btn-ghost'" [disabled]="busy()" (click)="activity()">Auditoría de esta sede</button>
+</nav>
+@if (error()) { <p role="alert" class="my-4 text-red-800">{{ error() }}</p> }
+@if (busy()) { <p role="status">Consultando…</p> }
+@if (tab() === 'sales') {
+  <form ngNativeValidate (ngSubmit)="sales()" class="mb-6 flex flex-wrap items-end gap-3">
+    <label>Desde<input type="date" required name="from" [(ngModel)]="from" class="block rounded-lg border bg-white p-2"></label>
+    <label>Hasta<input type="date" required name="to" [(ngModel)]="to" class="block rounded-lg border bg-white p-2"></label>
+    <button class="btn-admin" [disabled]="busy()">Consultar</button>
+  </form>
+  @if (!busy() && !error() && period()) {
+    <h2 class="text-lg font-semibold">Pedidos entregados del {{ period() }}</h2>
+    <p class="mb-4 text-sm text-stone-600">Ventas con descuentos aplicados y propinas aparte. La utilidad bruta descuenta el costo registrado de los productos.</p>
+    <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+      <table class="w-full whitespace-nowrap text-right text-sm tabular-nums">
+        <thead class="bg-stone-100"><tr>
+          <th class="p-4 text-left">Sede</th><th class="p-4">Pedidos</th><th class="p-4">Ventas</th>
+          <th class="p-4">Costos</th><th class="p-4">Utilidad bruta</th><th class="p-4">Propinas</th>
+        </tr></thead>
+        <tbody>
+          @for (site of sites(); track site.id) {
+            <tr class="border-t border-stone-100">
+              <th scope="row" class="p-4 text-left">{{ site.name }}</th><td class="p-4">{{ site.orders }}</td>
+              <td class="p-4">{{ money.format(site.sales) }}</td><td class="p-4">{{ money.format(site.cost) }}</td>
+              <td class="p-4">{{ money.format(site.sales - site.cost) }}</td><td class="p-4">{{ money.format(site.tips) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot class="bg-orange-50 font-bold"><tr>
+          <th class="p-4 text-left">Total</th><td class="p-4">{{ total().orders }}</td>
+          <td class="p-4">{{ money.format(total().sales) }}</td><td class="p-4">{{ money.format(total().cost) }}</td>
+          <td class="p-4">{{ money.format(total().sales - total().cost) }}</td><td class="p-4">{{ money.format(total().tips) }}</td>
+        </tr></tfoot>
+      </table>
+    </div>
+  }
+} @else {
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-semibold">Actividad de la sede seleccionada</h2>
+    <button class="btn-ghost" [disabled]="busy()" (click)="activity()">Actualizar</button>
+  </div>
+  <ul class="divide-y divide-stone-200 rounded-2xl bg-white px-4">
+    @for (entry of entries(); track entry.id) {
+      <li class="flex flex-wrap justify-between gap-3 py-4">
+        <div><strong>{{ entry.action }}</strong> · {{ entry.type }} #{{ entry.target }}<p>{{ entry.detail }}</p></div>
+        <div class="min-w-0 break-words text-sm text-stone-600">{{ entry.actor }}<br>{{ entry.at | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+      </li>
+    } @empty {
+      @if (!busy() && !error()) { <li class="py-5">Todavía no hay operaciones registradas.</li> }
+    }
+  </ul>
+  @if (more()) { <button class="btn-ghost mt-4" [disabled]="busy()" (click)="activity(true)">Ver anteriores</button> }
+}
