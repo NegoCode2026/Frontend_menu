@@ -4,7 +4,9 @@
   <div class="flex min-w-0 items-center gap-2">
     <a [routerLink]="isSuperAdmin() ? '/admin/super-admin/dashboard' : '/admin/dashboard'" class="shrink-0"><img src="assets/tavita-logo.png" alt="Tavita" width="163" height="145" class="h-12 w-auto shrink-0 object-contain"></a>
     @if (restaurantName(); as name) {
-      <span class="max-w-32 min-w-0 truncate border-l border-stone-200 pl-3 text-sm font-semibold">{{ name }}</span>
+      @if (isAdmin()) {
+        <a routerLink="/admin/branches" [title]="name + ' · Cambiar sede'" class="max-w-36 truncate border-l border-stone-200 pl-2 text-sm font-semibold">{{ name }} ▾</a>
+      } @else { <span class="max-w-32 truncate text-sm font-semibold">{{ name }}</span> }
       @if (planName(); as plan) { <span class="hidden whitespace-nowrap text-xs text-stone-500 2xl:inline">{{ plan }}</span> }
     }
     </div>

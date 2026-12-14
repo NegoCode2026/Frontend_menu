@@ -1,3 +1,4 @@
+import { selectedBranch } from './branch-context';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -26,27 +27,27 @@ export class ApiService {
   }
 
   get<T>(path: string): Observable<T> {
-    return this.http.get<ApiResponse<T>>(this.url(path), this.options()).pipe(map((r) => r.data));
+    return this.http.get<ApiResponse<T>>(this.url(path), this.options(path)).pipe(map((r) => r.data));
   }
 
   post<T>(path: string, body?: unknown): Observable<T> {
-    return this.http.post<ApiResponse<T>>(this.url(path), body, this.options()).pipe(map((r) => r.data));
+    return this.http.post<ApiResponse<T>>(this.url(path), body, this.options(path)).pipe(map((r) => r.data));
   }
 
   put<T>(path: string, body?: unknown): Observable<T> {
-    return this.http.put<ApiResponse<T>>(this.url(path), body, this.options()).pipe(map((r) => r.data));
+    return this.http.put<ApiResponse<T>>(this.url(path), body, this.options(path)).pipe(map((r) => r.data));
   }
 
   patch<T>(path: string, body?: unknown): Observable<T> {
-    return this.http.patch<ApiResponse<T>>(this.url(path), body, this.options()).pipe(map((r) => r.data));
+    return this.http.patch<ApiResponse<T>>(this.url(path), body, this.options(path)).pipe(map((r) => r.data));
   }
 
   delete<T>(path: string): Observable<T> {
-    return this.http.delete<ApiResponse<T>>(this.url(path), this.options()).pipe(map((r) => r.data));
+    return this.http.delete<ApiResponse<T>>(this.url(path), this.options(path)).pipe(map((r) => r.data));
   }
 
   raw<T>(path: string): Observable<T> {
-    return this.http.get<T>(this.url(path), this.options());
+    return this.http.get<T>(this.url(path), this.options(path));
   }
 
   /**
@@ -55,7 +56,7 @@ export class ApiService {
    */
   getPaged<T>(path: string, params?: HttpParams): Observable<Page<T>> {
     return this.http
-      .get<ApiResponse<Page<T> | T[]>>(this.url(path), { ...this.options(), params })
+      .get<ApiResponse<Page<T> | T[]>>(this.url(path), { ...this.options(path), params })
       .pipe(
         map((r) => {
           const data = r.data;
@@ -71,7 +72,11 @@ export class ApiService {
     return `${this.baseUrl}${path.startsWith('/') ? path : '/' + path}`;
   }
 
-  private options(): { withCredentials: boolean } {
-    return { withCredentials: true };
+  private options(path: string) {
+    const branch = selectedBranch();
+    const scoped = !path.startsWith('/auth/') && !path.startsWith('/public/');
+    const headers: Record<string, string> = {};
+    if (branch && scoped) headers['X-Tavita-Branch'] = String(branch);
+    return { withCredentials: true, headers };
   }
 }

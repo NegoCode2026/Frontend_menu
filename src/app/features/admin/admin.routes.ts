@@ -28,6 +28,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./orders/orders.component').then((m) => m.OrdersComponent),
       },
       {
+        path: 'branches',
+        canActivate: [roleGuard('RESTAURANT_ADMIN')],
+        loadComponent: () => import('./branches/branches.component').then(m => m.BranchesComponent),
+      },
+      {
         path: 'promotions',
         canActivate: [roleGuard('RESTAURANT_ADMIN')],
         loadComponent: () => import('./promotions/promotions.component').then(m => m.PromotionsComponent),

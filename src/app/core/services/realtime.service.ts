@@ -1,3 +1,4 @@
+import { selectedBranch } from './branch-context';
 import { Injectable, signal } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -33,7 +34,7 @@ export class RealtimeService {
 
   /** Suscribe a los eventos del restaurante actual. Llamar una vez por vista. */
   connect(): Observable<OrderEvent> {
-    const rid = this.auth.user()?.restaurantId ?? null;
+    const rid = selectedBranch() ?? this.auth.user()?.restaurantId ?? null;
     if (rid == null) throw new Error('Sin restaurante en sesión');
     if (this.socket && this.wantedRid === rid) return this.events$.asObservable();
     this.disconnect();
