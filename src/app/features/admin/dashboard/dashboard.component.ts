@@ -239,7 +239,10 @@ export class DashboardComponent implements OnInit {
         this.planEndsAt.set(s.endsAt);
         this.planStatus.set(s.status);
       },
-      error: () => undefined,
+      error: err => {
+        this.planName.set(err.status === 404 ? 'Sin plan activo' : 'Sin confirmar');
+        this.loading.set(false);
+      },
       complete: () => this.loading.set(false),
     });
   }

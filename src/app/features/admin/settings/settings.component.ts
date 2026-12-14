@@ -61,23 +61,41 @@ export class SettingsComponent implements OnInit {
   readonly subscription = signal<Subscription | null>(null);
   readonly loading = signal(true);
   readonly subscribing = signal(false);
-  readonly message = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  readonly message = signal<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
   readonly togglingOpen = signal(false);
 
-  ngOnInit(): void {
+  readonly billingError = signal(false);
+  readonly checking = signal(true);
+
+  loadBilling() {
+    this.billingError.set(false);
+    this.loading.set(true);
+    this.checking.set(true);
     this.subscriptionService.listPlans().subscribe({
-      next: (plans) => {
+      next: plans => {
         this.plans.set(plans);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.billingError.set(true);
+        this.loading.set(false);
+      },
     });
-
     this.subscriptionService.getMine().subscribe({
-      next: (subscription) => this.subscription.set(subscription),
-      error: () => undefined,
+      next: subscription => {
+        this.subscription.set(subscription);
+        this.checking.set(false);
+      },
+      error: err => {
+        this.subscription.set(null);
+        this.checking.set(false);
+        if (err.status !== 404) this.billingError.set(true);
+      },
     });
+  }
 
+  ngOnInit(): void {
+    this.loadBilling();
     this.restaurantService.getMine().subscribe({
       next: (r) => {
         this.restaurant.set(r);
@@ -147,19 +165,27 @@ export class SettingsComponent implements OnInit {
     });
   }
 
-  subscribe(code: string): void {    if (this.subscribing()) return;
+  subscribe(code: string): void {
+    if (this.subscribing() || this.checking() || this.billingError()) return;
     this.subscribing.set(true);
     this.message.set(null);
 
     this.subscriptionService.subscribe(code).subscribe({
       next: (result) => {
-        this.subscription.set(result.subscription);
         if (result.checkoutSessionId) {
-          this.openEpaycoCheckout(result.checkoutSessionId);
+          this.openEpaycoCheckout(result.checkoutSessionId).catch(() => {
+            this.subscribing.set(false);
+            this.message.set({ type: 'error', text: 'No se pudo abrir el pago. Inténtalo de nuevo.' });
+          });
           return;
         }
         this.subscribing.set(false);
-        this.message.set({ type: 'success', text: 'Plan activado correctamente' });
+        if (result.subscription.status === 'ACTIVE') {
+          this.subscription.set(result.subscription);
+          this.message.set({ type: 'success', text: 'Plan activado correctamente' });
+        } else {
+          this.message.set({ type: 'error', text: 'La activación todavía no está confirmada.' });
+        }
       },
       error: (err) => {
         this.subscribing.set(false);
@@ -168,38 +194,32 @@ export class SettingsComponent implements OnInit {
     });
   }
 
-  private openEpaycoCheckout(sessionId: string): void {
-    if (!isPlatformBrowser(this.platformId) || typeof ePayco === 'undefined') {
-      this.subscribing.set(false);
-      this.message.set({ type: 'error', text: 'No se pudo cargar el checkout de pagos' });
-      return;
+  private async openEpaycoCheckout(sessionId: string): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (typeof ePayco === 'undefined') {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.epayco.co/checkout-v2.js';
+        script.onload = () => resolve();
+        script.onerror = () => { script.remove(); reject(new Error('Checkout no disponible')); };
+        document.head.append(script);
+      });
     }
-
-    const checkout = ePayco.checkout.configure({
-      sessionId,
-      type: 'onpage',
-      test: environment.epaycoTest,
-    });
-
+    const checkout = ePayco.checkout.configure({ sessionId, type: 'onpage', test: environment.epaycoTest });
     checkout.setHooks({
-      onCreated: (_data: any) => {
-        this.message.set({ type: 'success', text: 'Checkout de pago abierto' });
+      onResponse: () => {
+        this.message.set({ type: 'info', text: 'Verifica el estado del plan al cerrar el pago.' });
       },
-      onResponse: (_response: any) => {
-        this.message.set({ type: 'success', text: 'Pago procesado correctamente' });
-      },
-      onErrors: (_error: any) => {
+      onErrors: () => {
         this.message.set({ type: 'error', text: 'Error al procesar el pago' });
-      },
-      onClosed: (_errors: any) => {
         this.subscribing.set(false);
-        this.subscriptionService.getMine().subscribe({
-          next: (subscription) => this.subscription.set(subscription),
-          error: () => undefined,
-        });
+      },
+      onClosed: () => {
+        this.subscribing.set(false);
+        if (this.message()?.type === 'info') this.message.set(null);
+        this.loadBilling();
       },
     });
-
     checkout.open();
   }
 
@@ -209,8 +229,8 @@ export class SettingsComponent implements OnInit {
     this.message.set(null);
 
     this.subscriptionService.cancel().subscribe({
-      next: (subscription) => {
-        this.subscription.set(subscription);
+      next: () => {
+        this.subscription.set(null);
         this.subscribing.set(false);
         this.message.set({ type: 'success', text: 'Suscripción cancelada' });
       },
@@ -232,7 +252,7 @@ export class SettingsComponent implements OnInit {
       const date = new Date(sub.endsAt);
       if (Number.isNaN(date.getTime())) return null;
       const label = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
-      return `Próximo cobro · ${label}`.toUpperCase();
+      return `Fin del periodo · ${label}`.toUpperCase();
     } catch {
       return null;
     }
