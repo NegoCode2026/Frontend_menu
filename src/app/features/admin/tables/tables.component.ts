@@ -1,3 +1,4 @@
+import { selectedBranch } from '../../../core/services/branch-context';
 import { Component, computed, HostListener, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
@@ -92,7 +93,7 @@ export class TablesComponent implements OnInit {
       next: (tables) => {
         const list = Array.isArray(tables) ? tables : [];
         this.tables.set(list);
-        this.tableService.migrateLegacy(this.user()?.restaurantId, list).subscribe({
+        this.tableService.migrateLegacy(selectedBranch() ?? this.user()?.restaurantId, list).subscribe({
           next: merged => { this.tables.set(merged); this.loadingTables.set(false); },
           error: () => this.loadingTables.set(false),
         });

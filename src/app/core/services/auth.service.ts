@@ -1,3 +1,4 @@
+import { clearBranch } from './branch-context';
 import { Injectable, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -77,6 +78,7 @@ export class AuthService {
         const user = this.normalizeUser(r.user);
         this.userSignal.set(user);
         try { localStorage.setItem('tavita_user', JSON.stringify(user)); } catch {}
+        clearBranch();
         this.stampLogin();
       }),
       map((r) => this.normalizeUser(r.user)),
@@ -96,6 +98,7 @@ export class AuthService {
         const user = this.normalizeUser(r.user);
         this.userSignal.set(user);
         try { localStorage.setItem('tavita_user', JSON.stringify(user)); } catch {}
+        clearBranch();
         this.stampLogin();
       }),
       map((r) => this.normalizeUser(r.user)),
@@ -220,6 +223,7 @@ export class AuthService {
   }
 
   clearSession(): void {
+    clearBranch();
     this.userSignal.set(null);
     try { localStorage.removeItem('tavita_user'); } catch {}
     try { localStorage.removeItem(LOGIN_AT_KEY); } catch {}
