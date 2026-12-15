@@ -1,33 +1,35 @@
 <div class="mx-auto max-w-4xl">
   <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="font-serif text-4xl">Sucursales</h1>
-    @if (sites()[0]?.main && sites()[0]?.active && !editing) {
-      <button class="btn-brand" (click)="editing = true">Nueva sucursal</button>
+    @if (!editing) {
+      <button type="button" class="btn-brand" (click)="editing = true; created.set(''); error.set('')">Nueva sucursal</button>
     }
   </header>
-  @if (error()) {
-    <p class="my-3 text-red-800" role="alert">{{ error() }}</p>
-    @if (!sites().length) {
-      <button class="btn-ghost" (click)="load()">Reintentar</button>
-      @if (away) { <button class="btn-brand" (click)="enter(null)">Volver a la principal</button> }
-    }
+  @if (loadError()) {
+    <div class="mb-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
+      <p role="alert">{{ loadError() }}</p>
+      <button class="btn-ghost mt-2" [disabled]="busy()" (click)="load()">Reintentar</button>
+      @if (away) { <button class="btn-brand mt-2" (click)="enter(null)">Volver a la principal</button> }
+    </div>
   }
-  @if (busy() && !sites().length) { <p role="status">Cargando sedes…</p> }
+  @if (loading()) { <p role="status">Cargando sedes…</p> }
+  @if (error()) { <p class="my-3 text-red-800" role="alert">{{ error() }}</p> }
+  @if (created()) { <p role="status" class="my-3 text-green-800">Se creó la sucursal {{ created() }}.</p> }
   @if (editing) {
     <form ngNativeValidate (ngSubmit)="save()" class="mb-6 grid gap-4 rounded-2xl border border-stone-200 bg-white p-5">
       <p>La sede empieza cerrada. Configura su menú, mesas y equipo antes de abrirla desde Configuración.</p>
       <label>Nombre de la sucursal
-        <input class="block w-full rounded-lg border p-3" name="name" required maxlength="120" [(ngModel)]="name" placeholder="Bango Centro">
+        <input class="block w-full rounded-lg border p-3" name="name" required maxlength="120" [ngModel]="name" (ngModelChange)="updateName($event)" placeholder="Bango Centro">
       </label>
       <label>Enlace de la carta
-        <span class="flex items-center gap-2">/menu/<input class="min-w-0 flex-1 rounded-lg border p-3" name="slug" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Usa minúsculas, números y guiones" [(ngModel)]="slug" placeholder="bango-centro"></span>
+        <span class="flex items-center gap-2">/menu/<input class="min-w-0 flex-1 rounded-lg border p-3" name="slug" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Usa minúsculas, números y guiones" [ngModel]="slug" (ngModelChange)="slug = $event; customSlug = !!$event" placeholder="bango-centro"></span>
       </label>
       <label>Dirección (opcional)
         <input class="block w-full rounded-lg border p-3" name="address" maxlength="255" [(ngModel)]="address">
       </label>
       <div class="flex flex-wrap justify-end gap-2">
-        <button type="button" class="btn-ghost" [disabled]="busy()" (click)="editing = false; error.set('')">Cancelar</button>
-        <button class="btn-brand" [disabled]="busy() || !name.trim()">{{ busy() ? 'Creando…' : 'Crear sucursal' }}</button>
+        <button type="button" class="btn-ghost" [disabled]="saving()" (click)="resetForm()">Cancelar</button>
+        <button type="submit" class="btn-brand" [disabled]="saving() || !name.trim()">{{ saving() ? 'Creando…' : 'Crear sucursal' }}</button>
       </div>
     </form>
   }
