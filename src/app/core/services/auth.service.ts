@@ -91,6 +91,9 @@ export class AuthService {
     password: string;
     restaurantName: string;
     slug: string;
+    legalVersion: string;
+    acceptTerms: boolean;
+    acceptPrivacy: boolean;
   }): Observable<TokenUser> {
     return this.bootstrapCsrf().pipe(
       switchMap(() => this.api.post<AuthResponse>('/auth/register', payload)),

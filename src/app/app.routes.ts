@@ -3,6 +3,11 @@ import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
+  { path: 'privacidad', loadComponent: () => import('./features/info.component').then(m => m.InfoComponent) },
+  { path: 'aviso', loadComponent: () => import('./features/info.component').then(m => m.InfoComponent) },
+  { path: 'terminos', loadComponent: () => import('./features/info.component').then(m => m.InfoComponent) },
+  { path: 'planes', loadComponent: () => import('./features/info.component').then(m => m.InfoComponent) },
+
   {
     path: '',
     pathMatch: 'full',

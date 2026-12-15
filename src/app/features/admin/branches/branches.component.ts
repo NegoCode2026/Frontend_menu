@@ -101,7 +101,7 @@ export class BranchesComponent {
       },
       error: err => {
         this.saving.set(false);
-        this.error.set(this.failure(err.status, err.error?.message || 'No se pudo crear la sucursal.'));
+        this.error.set(err.error?.code === "PLAN_LIMIT" ? err.error.message : this.failure(err.status, err.error?.message || 'No se pudo crear la sucursal.'));
       },
     });
   }

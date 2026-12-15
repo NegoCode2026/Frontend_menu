@@ -222,6 +222,11 @@ export interface User {
 }
 
 export interface Plan {
+  sitesLimit: number | null;
+  tablesLimit: number | null;
+  usersLimit: number | null;
+  ordersLimit: number | null;
+  storageGb: number | null;
   id: number;
   code: string;
   name: string;

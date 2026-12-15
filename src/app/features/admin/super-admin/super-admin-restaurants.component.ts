@@ -48,7 +48,7 @@ export class SuperAdminRestaurantsComponent implements OnInit {
         Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/),
       ],
     ],
-    planCode: ['NEGOCODE', Validators.required],
+    planCode: ['STARTER', Validators.required],
   });
 
   ngOnInit(): void {
@@ -121,7 +121,7 @@ export class SuperAdminRestaurantsComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    this.form.reset({ planCode: 'NEGOCODE' });
+    this.form.reset({ planCode: 'STARTER' });
     this.errorMessage.set(null);
     this.showModal.set(true);
   }

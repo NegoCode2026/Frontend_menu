@@ -17,14 +17,18 @@
     </div>
 
     <h1 class="mt-4 text-[30px] leading-[1.05] font-black tracking-tight text-stone-900">
-      Plan? <span class="text-stone-400 font-extrabold">Todo incluido.</span>
+      Suscripción
     </h1>
 
-    @if (message(); as sMsg) {
-      <p class="mt-3 rounded-2xl p-3 text-center text-[11px] font-bold ring-1"
-        [class]="sMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-700 ring-red-200'">
-        {{ sMsg.type === 'success' ? '✅' : '⚠️' }} {{ sMsg.text }}
-      </p>
+    @if (message(); as notice) {
+      <p role="status" class="my-3 font-medium" [class.text-red-700]="notice.type === 'error'">{{ notice.text }}</p>
+    }
+    @if (billingError()) {
+      <p role="alert" class="my-3 text-red-800">No se pudo verificar la facturación.</p>
+      <button class="btn-ghost" [disabled]="checking() || loading()" (click)="loadBilling()">Reintentar</button>
+    } @else if (!checking() && !loading()) {
+      @if (!subscription()) { <p class="my-2">Sin suscripción activa</p> }
+      <button class="my-2 text-sm underline" [disabled]="subscribing()" (click)="loadBilling()">Actualizar estado del plan</button>
     }
   </div>
 
@@ -48,7 +52,7 @@
           <p class="mt-1 text-[11px] font-medium opacity-80">
             Desde {{ sub.startsAt | date: 'mediumDate' }}
             @if (sub.endsAt) {
-              · Renueva {{ sub.endsAt | date: 'mediumDate' }}
+              · Fin del periodo {{ sub.endsAt | date: 'mediumDate' }}
             }
           </p>
           @if (sub.status === 'ACTIVE') {
@@ -58,23 +62,32 @@
           }
         </div>
       }
-
+    <div class="my-4 rounded-xl bg-stone-100 p-4 text-sm">
+      <b>Consumo de todas las sedes</b>
+      @if (usage(); as u) {
+        <p>Sedes {{u['sites']}} / {{subscription()?.plan?.sitesLimit ?? '—'}} · Mesas {{u['tables']}} / {{subscription()?.plan?.tablesLimit ?? '—'}} · Usuarios activos {{u['users']}} / {{subscription()?.plan?.usersLimit ?? '—'}}</p>
+        <p>Pedidos del mes {{u['orders']}} / {{subscription()?.plan?.ordersLimit ?? '—'}} · Imágenes integradas {{(u['bytes']/1073741824).toFixed(3)}} / {{subscription()?.plan?.storageGb ?? '—'}} GB</p>
+      } @else { <p>Consumo no disponible. Consulta desde la sede principal.</p> }
+      <a class="underline" href="/planes" target="_blank">Comparar funciones</a>
+    </div>
       @for (plan of plans(); track plan.id) {
         <div class="mt-4 rounded-[1.6rem] bg-white p-5 text-center shadow-[0_10px_30px_rgba(0,0,0,0.06)] ring-2 ring-primary-200">
           <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-amber-500 text-[40px] text-white shadow ring-4 ring-white">🚀</div>
-          <span class="mx-auto mt-2 inline-block rounded-full bg-stone-900 px-3 py-1 text-[10px] font-extrabold tracking-wide text-white">TAVITA</span>
+
           <h3 class="mt-1.5 text-[15px] font-extrabold text-stone-900">{{ plan.name }}</h3>
-          <p class="mt-1 text-[11px] font-medium text-stone-400">{{ plan.description }}</p>
-          <p class="mt-2 text-[22px] font-black tracking-tight text-stone-900">{{ formatCurrency(plan.priceMonthly) }}<span class="ml-1 text-[11px] font-semibold text-stone-400">/ mes</span></p>
-          <button
+          @if (plan.sitesLimit) { <p class="my-3 text-sm">Sedes · {{plan.sitesLimit}} · Mesas · {{plan.tablesLimit}} · Usuarios · {{plan.usersLimit ?? 'Ilimitados'}}<br>Pedidos al mes · {{plan.ordersLimit}} · {{plan.storageGb}} GB</p> }
+          <p class="mt-2 text-[22px] font-black tracking-tight text-stone-900">{{plan.code === 'ENTERPRISE' ? 'Desde ' : ''}}{{ formatCurrency(plan.priceMonthly) }}<span class="ml-1 text-[11px] font-semibold text-stone-400">/ mes</span></p>
+@if (plan.code === 'ENTERPRISE') {
+            <a class="block my-4 underline" href="https://www.negocode.com/" target="_blank">Solicitar cotización</a>
+          } @else {<button
             (click)="subscribe(plan.code)"
-            [disabled]="subscribing() || subscription()?.plan?.id === plan.id"
+            [disabled]="checking() || billingError() || subscribing() || subscription()?.plan?.id === plan.id"
             class="mt-4 w-full rounded-full py-3 text-sm font-extrabold active:scale-[0.98] transition disabled:opacity-60"
             [class]="subscription()?.plan?.id === plan.id ? 'bg-emerald-100 text-emerald-700' : 'bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-md'"
           >
             {{ subscription()?.plan?.id === plan.id ? '✓ Plan Activo' : (subscribing() ? 'Procesando…' : 'Activar Suscripción') }}
           </button>
-          <p class="mt-2 text-[10px] font-medium text-stone-400">Sin permanencia mínima.</p>
+}
         </div>
       }
     }
@@ -211,6 +224,16 @@
           }
         </div>
 
+    @if (message(); as notice) {
+      <p role="status" class="my-3 font-medium" [class.text-red-700]="notice.type === 'error'">{{ notice.text }}</p>
+    }
+    @if (billingError()) {
+      <p role="alert" class="my-3 text-red-800">No se pudo verificar la facturación.</p>
+      <button class="btn-ghost" [disabled]="checking() || loading()" (click)="loadBilling()">Reintentar</button>
+    } @else if (!checking() && !loading()) {
+      @if (!subscription()) { <p class="my-2">Sin suscripción activa</p> }
+      <button class="my-2 text-sm underline" [disabled]="subscribing()" (click)="loadBilling()">Actualizar estado del plan</button>
+    }
         @if (subscription(); as sub) {
           <div class="mt-6 rounded-xl bg-[#1C1917] p-6 sm:p-7 text-white anim-fade-in-scale">
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -218,7 +241,7 @@
                 <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">{{ nextChargeLine() ?? 'Suscripción Tavita' }}</p>
                 <p class="landing-serif mt-2 text-[40px] font-medium leading-none">{{ formatCurrency(sub.plan.priceMonthly) }}<span class="ml-1 align-middle text-[14px] font-normal text-white/60">/ mes</span></p>
                 @if (sub.status === 'ACTIVE') {
-                  <p class="mt-2 text-[13px] font-medium text-white/80">Renovación automática activada</p>
+                  <p class="mt-2 text-[13px] font-medium text-white/80">Suscripción activa</p>
                 } @else {
                   <p class="mt-2 text-[13px] font-medium text-amber-300">Estado: {{ sub.status }}</p>
                 }
@@ -229,7 +252,7 @@
             </div>
           </div>
           <div class="mt-2 flex items-center justify-between py-4">
-            <p class="text-[14px] font-bold text-[#1C1917]">Historial de facturas</p>
+            <p class="text-[14px] font-bold text-[#1C1917]">Comprobante del plan</p>
             <button (click)="downloadReceipt()" class="text-[13px] font-bold text-[#B85C32] transition-colors hover:text-[#D97745]">Descargar comprobante <span aria-hidden="true">→</span></button>
           </div>
           @if (sub.status === 'ACTIVE') {
@@ -244,7 +267,14 @@
       <div class="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
     </div>
   } @else {
-    <div id="planes" class="mt-8 scroll-mt-6">
+    <div class="my-4 rounded-xl bg-stone-100 p-4 text-sm">
+      <b>Consumo de todas las sedes</b>
+      @if (usage(); as u) {
+        <p>Sedes {{u['sites']}} / {{subscription()?.plan?.sitesLimit ?? '—'}} · Mesas {{u['tables']}} / {{subscription()?.plan?.tablesLimit ?? '—'}} · Usuarios activos {{u['users']}} / {{subscription()?.plan?.usersLimit ?? '—'}}</p>
+        <p>Pedidos del mes {{u['orders']}} / {{subscription()?.plan?.ordersLimit ?? '—'}} · Imágenes integradas {{(u['bytes']/1073741824).toFixed(3)}} / {{subscription()?.plan?.storageGb ?? '—'}} GB</p>
+      } @else { <p>Consumo no disponible. Consulta desde la sede principal.</p> }
+      <a class="underline" href="/planes" target="_blank">Comparar funciones</a>
+    </div><div id="planes" class="mt-8 space-y-5">
       @for (plan of plans(); track plan.id) {
         <div class="bg-white rounded-3xl border-2 border-primary-500/40 p-8 shadow-xl shadow-stone-200/50 relative overflow-hidden group">
           <!-- Top Badge -->
@@ -259,7 +289,7 @@
                 </div>
                 <div>
                   <h2 class="admin-num text-[22px]">{{ plan.name }}</h2>
-                  <p class="admin-label !text-primary-600 mt-1">Acceso Total para Restaurantes</p>
+
                 </div>
               </div>
 
@@ -267,46 +297,48 @@
                 {{ plan.description }}
               </p>
 
-              <!-- Features Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Menú digital ilimitado</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Categorías y productos ilimitados</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Acceso a la carta por mesa</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Recepción de pedidos en vivo</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Estadísticas de ventas</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Soporte técnico dedicado</span>
-                </div>
-              </div>
+          @if (plan.sitesLimit) { <p class="my-3 text-sm">Sedes · {{plan.sitesLimit}} · Mesas · {{plan.tablesLimit}} · Usuarios · {{plan.usersLimit ?? 'Ilimitados'}}<br>Pedidos al mes · {{plan.ordersLimit}} · {{plan.storageGb}} GB</p> }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             </div>
 
             <!-- Right Price & CTA Box -->
             <div class="bg-stone-50 rounded-2xl p-6 border border-stone-200/80 flex flex-col items-center justify-center text-center lg:w-72 shrink-0">
               <span class="admin-label">Precio Mensual</span>
               <div class="mt-2 flex items-baseline gap-1">
-                <span class="admin-num text-4xl">{{ formatCurrency(plan.priceMonthly) }}</span>
+                <span class="admin-num text-4xl">{{plan.code === 'ENTERPRISE' ? 'Desde ' : ''}}{{ formatCurrency(plan.priceMonthly) }}</span>
                 <span class="text-xs font-semibold text-stone-400">/ mes</span>
               </div>
-
+@if (plan.code === 'ENTERPRISE') {
+            <a class="block my-4 underline" href="https://www.negocode.com/" target="_blank">Solicitar cotización</a>
+          } @else {
               <button
                 (click)="subscribe(plan.code)"
-                [disabled]="subscribing() || subscription()?.plan?.id === plan.id"
+                [disabled]="checking() || billingError() || subscribing() || subscription()?.plan?.id === plan.id"
                 class="mt-6 w-full rounded-full py-3.5 px-6 text-sm font-bold transition-all duration-200"
                 [class]="subscription()?.plan?.id === plan.id
                   ? 'bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-default font-extrabold'
@@ -315,7 +347,7 @@
                 {{ subscription()?.plan?.id === plan.id ? '✓ Plan Activo' : (subscribing() ? 'Procesando…' : 'Activar Suscripción') }}
               </button>
 
-              <p class="text-[11px] text-stone-400 mt-3">Sin permanencia mínima, cancela cuando quieras.</p>
+}
             </div>
           </div>
         </div>
@@ -323,7 +355,7 @@
     </div>
 
     <p class="text-xs text-stone-400 mt-8 text-center">
-      En modo dev la activación es inmediata; en producción abre la pasarela ePayco Smart Checkout.
+      Después del pago, actualiza el estado para comprobar la activación.
     </p>
   }
   }
