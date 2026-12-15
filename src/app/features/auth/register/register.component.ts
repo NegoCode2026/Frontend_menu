@@ -20,6 +20,8 @@ export class RegisterComponent {
       name: ['', [Validators.required, Validators.maxLength(120)]],
       email: ['', [Validators.required, Validators.email]],
       restaurantName: ['', [Validators.required, Validators.maxLength(120)]],
+      acceptTerms: [false, Validators.requiredTrue],
+      acceptPrivacy: [false, Validators.requiredTrue],
       slug: [
         '',
         [Validators.required, Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), Validators.maxLength(120)],
@@ -84,6 +86,9 @@ export class RegisterComponent {
         email: this.form.value.email,
         password: this.form.value.password,
         restaurantName: this.form.value.restaurantName,
+        legalVersion: '1.0-borrador',
+        acceptTerms: this.form.value.acceptTerms,
+        acceptPrivacy: this.form.value.acceptPrivacy,
         slug: this.form.value.slug,
       })
       .subscribe({

@@ -118,6 +118,11 @@
             </div>
           </div>
 
+          <fieldset class="space-y-3 text-sm">
+            <legend class="font-semibold">Documentos en revisión · borrador v1.0</legend>
+            <label class="block"><input type="checkbox" formControlName="acceptTerms"> He leído el borrador de los <a class="underline" target="_blank" href="/terminos">términos de uso</a>.</label>
+            <label class="block"><input type="checkbox" formControlName="acceptPrivacy"> He leído la <a class="underline" target="_blank" href="/privacidad">política de tratamiento de datos</a> y el <a class="underline" target="_blank" href="/aviso">aviso de privacidad</a> en borrador.</label>
+          </fieldset>
           <button
             type="submit"
             [disabled]="form.invalid || loading"
@@ -137,7 +142,7 @@
           </button>
         </form>
 
-        <p class="mt-6 text-center text-[11px] font-normal text-stone-400">Al continuar aceptas los términos y condiciones de Tavita.</p>
+
       </div>
     </div>
   </div>

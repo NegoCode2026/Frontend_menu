@@ -1,0 +1,43 @@
+<main>
+<header><a href="/">← Tavita</a><a href="/login">Iniciar sesión</a></header>
+@if (path === 'planes') {
+  <h1>Planes para tu restaurante</h1>
+  <p>Precios mensuales en pesos colombianos. Los cupos se comparten entre todas las sedes, incluida la principal.</p>
+  @if (failed() || plans()?.length === 0) { <p role="alert">No pudimos consultar los planes. <a href="/planes">Volver a intentar</a></p> }
+  @else if (!plans()) { <p role="status">Consultando planes…</p> }
+  @else {
+    <section>
+    @for (p of plans(); track p.id) {
+      <div [class.star]="p.code === 'BUSINESS'">
+        <h2>{{p.name}} {{p.code === 'BUSINESS' ? '★' : ''}}</h2>
+        <p>{{p.description}}</p>
+        <strong>{{p.code === 'ENTERPRISE' ? 'Desde ' : ''}}{{money.format(p.priceMonthly)}}</strong> / mes
+        @if (p.sitesLimit) {
+          <p>Sedes · {{p.sitesLimit}}<br>Mesas · {{p.tablesLimit}}<br>Usuarios · {{p.usersLimit ?? 'Ilimitados'}}<br>Pedidos al mes · {{p.ordersLimit}}<br>Almacenamiento · {{p.storageGb}} GB</p>
+          <a class="cta" href="/register">Crear restaurante</a>
+        } @else {
+          <p>Usuarios ilimitados. Sedes, mesas, pedidos y almacenamiento a medida.</p>
+          <a class="cta" href="https://www.negocode.com/">Solicitar cotización</a>
+        }
+      </div>
+    }
+    </section>
+    <h2>Comparación de funciones</h2>
+    <p>Propuesta comercial en revisión. Confirma la disponibilidad de las funciones antes de contratar.</p>
+    <div style="overflow:auto" tabindex="0"><table>
+    <thead><tr><th>Función</th><th>Starter</th><th>Business</th><th>Pro</th><th>Enterprise</th></tr></thead>
+    <tbody>@for (row of features; track row[0]) {
+      <tr><th scope="row">{{row[0]}}</th>@for (cell of row.slice(1); track $index) {<td>{{cell}}</td>}</tr>
+    }</tbody></table></div>
+  }
+} @else {
+  <article>
+    <p class="rounded-xl bg-amber-100 p-4">Borrador v1.0 · 14 de septiembre de 2026. Pendiente de datos de la empresa y revisión jurídica.</p>
+    <h1>{{docs[path][0]}}</h1>
+    @for (text of docs[path].slice(1); track $index) {
+      @if (text.length < 75) { <h2>{{text}}</h2> } @else { <p>{{text}}</p> }
+    }
+  </article>
+}
+<footer><nav class="flex flex-wrap justify-center gap-3 text-xs underline"><a href="/privacidad" target="_blank">Privacidad</a><a href="/aviso" target="_blank">Aviso de privacidad</a><a href="/terminos" target="_blank">Términos</a><a href="/planes">Planes</a></nav></footer>
+</main>
